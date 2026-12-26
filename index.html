@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>MIZT — Mar Ivanios Zoology Team</title>
   <meta name="description" content="Mar Ivanios Zoology Team — Observe. Study. Conserve.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='20' cy='20' r='7' fill='%23d8ccb8'/%3E%3Ccircle cx='44' cy='20' r='7' fill='%23d8ccb8'/%3E%3Ccircle cx='15' cy='38' r='6' fill='%23d8ccb8'/%3E%3Ccircle cx='49' cy='38' r='6' fill='%23d8ccb8'/%3E%3Cpath d='M32 28c-10 0-18 7.5-18 17 0 7.2 5.8 11 13 11 2.6 0 4.2-1.6 5-1.6s2.4 1.6 5 1.6c7.2 0 13-3.8 13-11 0-9.5-8-17-18-17z' fill='%23d8ccb8'/%3E%3C/svg%3E">
@@ -1119,6 +1119,31 @@
       font-size: 10px;
     }
     /* ================= END UNIQUE PAGE IDENTITIES ================= */
+
+    /* === MOBILE RATIO & PORTRAIT FRAMING POLISH === */
+    body.force-desktop-layout { min-width: 1180px; overflow-x: auto; }
+    @media (max-width: 820px) {
+      body:not(.force-desktop-layout) .hero { min-height: 76svh; align-items: flex-end; }
+      body:not(.force-desktop-layout) .hero-bg { object-fit: cover; object-position: center 35%; }
+      body:not(.force-desktop-layout) .hero-content { padding: 36px 0 32px; gap: 18px; }
+      body:not(.force-desktop-layout) .hero-title { font-size: clamp(64px, 20vw, 108px); line-height: .88; }
+      body:not(.force-desktop-layout) .hero-desc { font-size: 14.5px; line-height: 1.7; margin-bottom: 22px; }
+      body:not(.force-desktop-layout) .page-hero { padding: 42px 0 36px; }
+      body:not(.force-desktop-layout) .page-title { font-size: clamp(42px, 12vw, 68px); }
+      body:not(.force-desktop-layout) .band { padding: 52px 0; }
+      body:not(.force-desktop-layout) .collage { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 190px 140px 140px; gap: 10px; }
+      body:not(.force-desktop-layout) .collage .c1 { grid-column: 1 / -1; grid-row: 1; }
+      body:not(.force-desktop-layout) .collage .c2 { grid-column: 1; grid-row: 2; }
+      body:not(.force-desktop-layout) .collage .c3 { grid-column: 2; grid-row: 2; }
+      body:not(.force-desktop-layout) .collage .c4 { grid-column: 1; grid-row: 3; }
+      body:not(.force-desktop-layout) .collage .c5 { grid-column: 2; grid-row: 3; }
+      body:not(.force-desktop-layout) .gallery-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 210px 150px 150px; gap: 10px; }
+      body:not(.force-desktop-layout) .gallery-tile.feature { grid-column: 1 / -1; grid-row: 1; min-height: 210px; }
+      body:not(.force-desktop-layout) .museum-photo, body:not(.force-desktop-layout) .species-photo { aspect-ratio: 16 / 10; }
+      body:not(.force-desktop-layout) .game-thumb { aspect-ratio: 16 / 10; }
+      body:not(.force-desktop-layout) .admin-drawer { width: 100vw; }
+    }
+
   </style>
 </head>
 <body data-bg-key="sitePage">
@@ -1155,6 +1180,7 @@
       <button type="button" data-page-link="games">Games</button>
       <button type="button" data-page-link="about" data-scroll-to="contactSection">Contact</button>
       <button type="button" id="openJoinModalMobile">Join Us / Member Login</button>
+      <button type="button" id="toggleDesktopModeBtn" style="color:#93c5fd;">Desktop Layout Mode: OFF</button>
     </div>
   </header>
 
@@ -4428,6 +4454,32 @@
       $$('[data-reveal]').forEach((el) => io.observe(el));
     } else {
       $$('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+    }
+
+
+    // Mobile layout ratio toggle (keeps desktop proportions if user prefers)
+    const desktopToggleBtn = $('#toggleDesktopModeBtn');
+    const applyDesktopMode = (on) => {
+      document.body.classList.toggle('force-desktop-layout', !!on);
+      const vp = document.querySelector('meta[name="viewport"]');
+      if (vp) {
+        vp.setAttribute('content', on
+          ? 'width=1240, initial-scale=0.32, maximum-scale=3.0, user-scalable=yes'
+          : 'width=device-width, initial-scale=1.0, viewport-fit=cover');
+      }
+      if (desktopToggleBtn) {
+        desktopToggleBtn.textContent = on ? 'Desktop Layout Mode: ON' : 'Desktop Layout Mode: OFF';
+      }
+      try { localStorage.setItem('mizt_force_desktop', on ? '1' : '0'); } catch(e) {}
+    };
+    if (desktopToggleBtn) {
+      const savedDesktop = localStorage.getItem('mizt_force_desktop') === '1';
+      if (savedDesktop) applyDesktopMode(true);
+      desktopToggleBtn.addEventListener('click', () => {
+        const next = !document.body.classList.contains('force-desktop-layout');
+        applyDesktopMode(next);
+        $('#mobileNav').classList.remove('open');
+      });
     }
 
     init();
