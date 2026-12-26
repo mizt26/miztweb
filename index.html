@@ -1704,6 +1704,7 @@
           <button type="button" data-admin-panel="magazine-admin">Magazine</button>
           <button type="button" data-admin-panel="games-admin">Games</button>
           <button type="button" data-admin-panel="members-admin">Members</button>
+          <button type="button" data-admin-panel="contacts-admin">Contacts</button>
           <button type="button" data-admin-panel="background">Background</button>
           <button type="button" data-admin-panel="logout">Logout</button>
         </nav>
@@ -1935,6 +1936,24 @@
                   <tbody id="membersTableBody"><tr><td colspan="8" class="muted">No members yet.</td></tr></tbody>
                 </table>
               </div>
+            </div>
+          </section>
+
+          <!-- 7b. CONTACTS -->
+          <section class="admin-panel" data-admin-panel="contacts-admin">
+            <div class="admin-panel-title">Contacts &amp; Socials</div>
+            <div class="admin-box">
+              <h3>Social Media &amp; Contact Links</h3>
+              <p class="li-meta" style="margin-bottom:14px;">Update Instagram, YouTube, email, and address. Changes sync to the footer, About contact links, and Supabase.</p>
+              <div class="form-grid">
+                <div class="field"><label for="admInstagramUrl">Instagram URL</label><input id="admInstagramUrl" type="url" placeholder="https://instagram.com/yourhandle"></div>
+                <div class="field"><label for="admYoutubeUrl">YouTube URL</label><input id="admYoutubeUrl" type="url" placeholder="https://youtube.com/@yourchannel"></div>
+                <div class="field"><label for="admContactEmail">Contact Email</label><input id="admContactEmail" type="email" placeholder="mizt@marivanioscollege.edu.in"></div>
+                <div class="field"><label for="admFooterTag">Footer Tagline</label><input id="admFooterTag" type="text" placeholder="Mar Ivanios Zoology Team · Est. 2024"></div>
+                <div class="field full"><label for="admContactAddress">Department Address</label><textarea id="admContactAddress" placeholder="Department of Zoology, Mar Ivanios College..."></textarea></div>
+              </div>
+              <div style="margin-top:14px;"><button class="btn-solid" type="button" id="saveContactsBtn">Save Contacts &amp; Footer Links</button></div>
+              <p class="form-msg" id="contactsMsg"></p>
             </div>
           </section>
 
@@ -2551,7 +2570,13 @@
       $('#valuesGrid').innerHTML = WEBSITE_CONTENT.about.values.map(v => `<article class="value"><h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p></article>`).join('');
       $('#contactTitle').innerHTML = WEBSITE_CONTENT.about.contactTitle;
       $('#contactLead').textContent = WEBSITE_CONTENT.about.contactLead;
-      $('#contactAddress').textContent = WEBSITE_CONTENT.about.address;
+      const contactAddr = (s.address || WEBSITE_CONTENT.about.address);
+      $('#contactAddress').textContent = contactAddr;
+      if ($('#admInstagramUrl')) $('#admInstagramUrl').value = s.instagram || WEBSITE_CONTENT.socials.instagram;
+      if ($('#admYoutubeUrl')) $('#admYoutubeUrl').value = s.youtube || WEBSITE_CONTENT.socials.youtube;
+      if ($('#admContactEmail')) $('#admContactEmail').value = s.email || WEBSITE_CONTENT.socials.email;
+      if ($('#admFooterTag')) $('#admFooterTag').value = s.footerTag || WEBSITE_CONTENT.site.tagline;
+      if ($('#admContactAddress')) $('#admContactAddress').value = contactAddr;
 
       // socials / footer
       const links = {
@@ -4264,6 +4289,25 @@
       });
 
       // ---- 8. BACKGROUND (KEPT INTACT) ----
+      if ($('#saveContactsBtn')) {
+        $('#saveContactsBtn').addEventListener('click', () => {
+          const s = getSettings();
+          const ig = ($('#admInstagramUrl')?.value || '').trim();
+          const yt = ($('#admYoutubeUrl')?.value || '').trim();
+          const em = ($('#admContactEmail')?.value || '').trim();
+          const ft = ($('#admFooterTag')?.value || '').trim();
+          const addr = ($('#admContactAddress')?.value || '').trim();
+          if (ig) s.instagram = ig;
+          if (yt) s.youtube = yt;
+          if (em) s.email = em;
+          if (ft) s.footerTag = ft;
+          if (addr) s.address = addr;
+          MIZTStore.set(KEYS.settings, s);
+          logChange('Contacts and footer social links updated');
+          applySiteSettings(); renderAdmin();
+          toast($('#contactsMsg'), 'Contacts saved and synced to footer.', 'ok');
+        });
+      }
       if ($('#saveLogoBtn')) {
         $('#saveLogoBtn').addEventListener('click', async () => {
           const s = getSettings();
