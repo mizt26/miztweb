@@ -1965,9 +1965,9 @@
               <h3>Page Section Backgrounds (Live Override)</h3>
               <p class="li-meta" style="margin-bottom:14px;">Paste any image path (like <code>assets/museum1.jpg</code>) or URL for any page section. Leave blank to use the default in <code>WEBSITE_CONTENT.backgrounds</code>.</p>
               <div class="form-grid">
-                <div class="field"><label for="bg_museumHero">MIZT Museum Hero</label><input id="bg_museumHero" type="text" placeholder="assets/museum/museum1.jpeg"></div>
-                <div class="field"><label for="bg_museumSection">MIZT Museum Catalog</label><input id="bg_museumSection" type="text" placeholder="assets/museum/museum2.jpeg"></div>
-                <div class="field full"><label for="bg_museumUploadSection">MIZT Museum Upload Section</label><input id="bg_museumUploadSection" type="text" placeholder="assets/museum/museum3.jpeg"></div>
+                <div class="field"><label for="bg_museumHero">MIZT Museum Hero</label><input id="bg_museumHero" type="text" placeholder="assets/museum1.jpeg"></div>
+                <div class="field"><label for="bg_museumSection">MIZT Museum Catalog</label><input id="bg_museumSection" type="text" placeholder="assets/museum2.jpeg"></div>
+                <div class="field full"><label for="bg_museumUploadSection">MIZT Museum Upload Section</label><input id="bg_museumUploadSection" type="text" placeholder="assets/museum3.jpeg"></div>
                 <div class="field"><label for="bg_aboutHero">About Hero</label><input id="bg_aboutHero" type="text"></div>
                 <div class="field"><label for="bg_aboutStorySection">About Story</label><input id="bg_aboutStorySection" type="text"></div>
                 <div class="field"><label for="bg_aboutValuesSection">About Values</label><input id="bg_aboutValuesSection" type="text"></div>
@@ -2054,33 +2054,33 @@
         homeGallerySection: "assets/4.jpeg",
 
         /* --- ABOUT page backgrounds --- */
-        aboutHero: "assets/about/about1.jpeg",
-        aboutStorySection: "assets/about/about2.jpeg",
-        aboutValuesSection: "assets/about/about3.jpeg",
-        aboutContactSection: "assets/about/about4.jpeg",
+        aboutHero: "assets/about1.jpeg",
+        aboutStorySection: "assets/about2.jpeg",
+        aboutValuesSection: "assets/about3.jpeg",
+        aboutContactSection: "assets/about4.jpeg",
 
         /* --- MIZT MUSEUM page backgrounds --- */
-        museumHero: "assets/museum/museum1.jpeg",
-        museumSection: "assets/museum/museum2.jpeg",
-        museumUploadSection: "assets/museum/museum3.jpeg",
+        museumHero: "assets/museum1.jpeg",
+        museumSection: "assets/museum2.jpeg",
+        museumUploadSection: "assets/museum3.jpeg",
 
         /* --- CALENDAR / GALLERY page backgrounds --- */
-        calendarHero: "assets/cal n gallery/cal1.jpeg",
-        calendarSection: "assets/cal n gallery/cal2.jpeg",
-        gallerySection: "assets/cal n gallery/cal3.jpeg",
+        calendarHero: "assets/cal1.jpeg",
+        calendarSection: "assets/cal2.jpeg",
+        gallerySection: "assets/cal3.jpeg",
 
         /* --- RESEARCH page backgrounds --- */
-        researchHero: "assets/research/research1.jpeg",
-        researchSection: "assets/research/research2.jpeg",
+        researchHero: "assets/research1.jpeg",
+        researchSection: "assets/research2.jpeg",
 
         /* --- MAGAZINE page backgrounds --- */
-        magazineHero: "assets/magazine/mag1.jpeg",
-        magazineSection: "assets/magazine/mag2.jpeg",
+        magazineHero: "assets/mag1.jpeg",
+        magazineSection: "assets/mag2.jpeg",
 
         /* --- GAMES page backgrounds --- */
-        gamesHero: "assets/games/game1.jpeg",
-        gamesSection: "assets/games/game2.jpeg",
-        gamesAddSection: "assets/games/game3.jpeg",
+        gamesHero: "assets/game1.jpeg",
+        gamesSection: "assets/game2.jpeg",
+        gamesAddSection: "assets/game3.jpeg",
 
         /* --- FOOTER background --- */
         footer: ""
@@ -3756,22 +3756,34 @@
 
     function wireAdmin(){
       const trigger = $('#adminTrigger');
+      const promptAndOpenAdmin = () => {
+        if (isAdmin()) { openAdmin(); return; }
+        const entered = prompt('Enter Admin Portal password:');
+        if (entered === null) return;
+        if (entered === 'ivanozoo') {
+          setAdmin(true);
+          logChange('Admin portal unlocked');
+          openAdmin();
+        } else {
+          alert('Incorrect password.');
+        }
+      };
       let lastTap = 0;
-      trigger.addEventListener('dblclick', (e)=>{ e.preventDefault(); openAdmin(); });
+      trigger.addEventListener('dblclick', (e)=>{ e.preventDefault(); promptAndOpenAdmin(); });
       trigger.addEventListener('click', (e)=>{
         const now = Date.now();
-        if (now - lastTap < 350) { e.preventDefault(); openAdmin(); lastTap = 0; }
+        if (now - lastTap < 350) { e.preventDefault(); promptAndOpenAdmin(); lastTap = 0; }
         else { lastTap = now; }
       });
       trigger.setAttribute('tabindex','0');
-      trigger.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openAdmin(); } });
+      trigger.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); promptAndOpenAdmin(); } });
 
       $('#closeAdmin').addEventListener('click', closeAdmin);
       $('#adminOverlay').addEventListener('click', closeAdmin);
 
       $('#adminLoginBtn').addEventListener('click', ()=>{
         const pass = $('#adminPassword').value;
-        if (pass === 'mizt2026' || pass === 's1zoo') {
+        if (pass === 'ivanozoo') {
           setAdmin(true);
           $('#adminPassword').value = '';
           clearMsg($('#adminLoginMsg'));
