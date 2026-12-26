@@ -1121,6 +1121,18 @@
     /* ================= END UNIQUE PAGE IDENTITIES ================= */
 
     /* === MOBILE RATIO & PORTRAIT FRAMING POLISH === */
+    @media (max-width: 820px) {
+      body:not(.force-desktop-layout) [data-bg-key].has-bg-image {
+        background-size: 100% auto;
+        background-position: center top;
+      }
+      body:not(.force-desktop-layout) .hero-bg {
+        object-fit: contain;
+        object-position: center top;
+        background: #060608;
+      }
+    }
+
     body.force-desktop-layout { min-width: 1180px; overflow-x: auto; }
     @media (max-width: 820px) {
       body:not(.force-desktop-layout) .hero { min-height: 76svh; align-items: flex-end; }
